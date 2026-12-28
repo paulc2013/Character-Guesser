@@ -1,0 +1,13 @@
+{
+  "name": "guess-the-character",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A party game: everyone can see your character except you.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "pictures": "node scripts/fetch-pictures.js"
+  }
+}
