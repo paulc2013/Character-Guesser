@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "character-guesser",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // GameRoom holds one game. Picture keeps one character's picture. Both are reached through ctx.exports.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom", "Picture"] }],
+  // Gives every branch its own copy with separate games.
+  "previews": {},
+  "observability": { "enabled": true }
+}

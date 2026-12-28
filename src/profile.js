@@ -21,7 +21,8 @@ export function cleanProfile(input) {
 const MAX_AGE = 60 * 60 * 24 * 400;
 
 export function profileToCookie(profile, { secure }) {
-  const value = Buffer.from(JSON.stringify(profile)).toString('base64url');
+  const bytes = new TextEncoder().encode(JSON.stringify(profile));
+  const value = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
   return `gtc_profile=${value}; Path=/; Max-Age=${MAX_AGE}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
 }
 
@@ -29,7 +30,8 @@ export function profileFromCookie(header) {
   const match = /(?:^|;\s*)gtc_profile=([^;]+)/.exec(header ?? '');
   if (!match) return null;
   try {
-    return cleanProfile(JSON.parse(Buffer.from(match[1], 'base64url').toString()));
+    const bytes = Uint8Array.from(atob(match[1].replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
+    return cleanProfile(JSON.parse(new TextDecoder().decode(bytes)));
   } catch {
     return null;
   }

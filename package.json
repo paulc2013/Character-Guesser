@@ -4,10 +4,16 @@
   "private": true,
   "description": "A party game: everyone can see your character except you.",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "start": "node server.js",
+    "dev": "wrangler dev --ip 0.0.0.0",
+    "deploy": "wrangler deploy",
     "test": "node --test",
     "pictures": "node scripts/fetch-pictures.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }

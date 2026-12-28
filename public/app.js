@@ -200,8 +200,7 @@ function groupTitles() {
 // ---------------------------------------------------------------- Game connection
 
 let game = null;
-let stream = null;
-let poll = null;
+let line = null; // the live connection to the game
 
 const act = (name, body = {}) => api(`rooms/${game.code}/${name}`, { token, ...body }).then(update);
 
@@ -209,13 +208,44 @@ function enterGame(view) {
   setGameInUrl(view.code);
   game = null;
   update(view);
-  stream?.close();
-  stream = new EventSource(`/api/rooms/${view.code}/events?token=${token}`);
-  stream.onmessage = (event) => update(JSON.parse(event.data));
-  stream.addEventListener('gone', () => leaveGame("You're no longer in that game."));
-  // Catches up if a phone's connection drops quietly, and keeps the server awake.
-  clearInterval(poll);
-  poll = setInterval(refresh, 60_000);
+  connect(view.code);
+}
+
+const GONE = 4001;
+const PING_EVERY = 25_000;
+
+// Keeps a connection open for updates, and opens a new one when a phone sleeps or loses signal.
+function connect(code) {
+  line?.stop();
+  const socket = new WebSocket(`${location.origin.replace(/^http/, 'ws')}/api/rooms/${code}/live?token=${token}`);
+  let answered = true;
+  let retry = null;
+  const reconnect = () => {
+    current.stop();
+    retry = setTimeout(() => connect(code), 1500);
+  };
+  const ping = setInterval(() => {
+    if (!answered) return reconnect(); // the phone thinks it's connected, but nothing comes back
+    answered = false;
+    if (socket.readyState === WebSocket.OPEN) socket.send('ping');
+  }, PING_EVERY);
+  const current = {
+    stop() {
+      clearInterval(ping);
+      clearTimeout(retry);
+      socket.onmessage = socket.onclose = null;
+      socket.close();
+    },
+  };
+  line = current;
+  socket.onmessage = ({ data }) => {
+    answered = true;
+    if (data !== 'pong') update(JSON.parse(data));
+  };
+  socket.onclose = ({ code: reason }) => {
+    if (reason === GONE) leaveGame("You're no longer in that game.");
+    else reconnect();
+  };
 }
 
 async function refresh() {
@@ -226,8 +256,8 @@ async function refresh() {
 }
 
 function leaveGame(message) {
-  stream?.close();
-  clearInterval(poll);
+  line?.stop();
+  line = null;
   closeForehead();
   game = null;
   setGameInUrl(null);
@@ -318,14 +348,12 @@ function settingsPanel() {
 
 function lobbyScreen() {
   const link = `${location.origin}/?game=${game.code}`;
-  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const missing = MIN_PLAYERS - game.players.length;
   show(
     h('section.note.invite',
       h('div', h('p', 'Game code'), h('p.code', game.code)),
       qr(link),
       h('button.small', { type: 'button', onclick: action(() => shareLink(link)) }, 'Share link')),
-    local && h('p', 'Phones can’t open this address. Open the game using the Wi-Fi address printed where you started it.'),
     h('section.panel',
       h('h2', `Players (${game.players.length} of 8)`),
       h('ul.people', game.players.map((p) =>
@@ -481,7 +509,9 @@ function resultsScreen() {
 // ---------------------------------------------------------------- Start
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') refresh();
+  if (document.visibilityState !== 'visible' || !game) return;
+  refresh();
+  connect(game.code);
 });
 
 async function start() {

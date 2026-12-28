@@ -1,11 +1,12 @@
 // One game room. Rules only: no networking in here.
-import { randomInt } from 'node:crypto';
 import { titleLabel } from './catalog.js';
 import { assignCharacters, difficulties, sharedTitleCount } from './match.js';
 import { MAX_SEEN } from './profile.js';
 
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 8;
+
+export const randomInt = (max) => Math.floor((crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32) * max);
 
 // An error whose message is meant for the player.
 export class GameError extends Error {}
@@ -21,7 +22,6 @@ export class Room {
     this.turnId = null;
     this.round = 0;
     this.nextId = 1;
-    this.touchedAt = Date.now();
   }
 
   // The token is the player's secret. The id is what other players see.
@@ -34,7 +34,7 @@ export class Room {
     }
     if (this.players.length >= MAX_PLAYERS) throw new GameError(`This game is full (${MAX_PLAYERS} players).`);
     const player = {
-      id: `p${this.nextId++}`, token, profile, online: false,
+      id: `p${this.nextId++}`, token, profile,
       character: null, confident: true, noPicture: false, status: 'waiting', questions: 0,
     };
     this.players.push(player);
@@ -172,7 +172,8 @@ export class Room {
   }
 
   // What one player may see. Their own character is left out until they have finished guessing.
-  viewFor(token) {
+  // `online` holds the tokens of the players who are connected.
+  viewFor(token, online = new Set()) {
     const me = this.require(token);
     const shown = (p) => {
       if (!p.character || (p === me && p.status === 'guessing')) return null;
@@ -194,7 +195,7 @@ export class Room {
       players: this.players.map((p) => ({
         id: p.id,
         name: p.profile.name,
-        online: p.online,
+        online: online.has(p.token),
         status: p.status,
         questions: p.questions,
         character: shown(p),

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createServer } from '../server.js';
 import { characters, titleById } from '../src/catalog.js';
 import { CONFIDENT, assignCharacters, familiarity, groupFamiliarity } from '../src/match.js';
 import { cleanProfile, profileFromCookie, profileToCookie } from '../src/profile.js';
@@ -140,29 +139,4 @@ test('a full profile survives the cookie and fits in one', () => {
   const cookie = profileToCookie(full, { secure: true });
   assert.ok(cookie.length < 4096, `cookie is ${cookie.length} bytes`);
   assert.deepEqual(profileFromCookie(cookie.split(';')[0]), full);
-});
-
-test('three phones can play over HTTP', async (t) => {
-  const server = createServer({ picturesDir: '/nonexistent' });
-  await new Promise((done) => server.listen(0, done));
-  t.after(() => {
-    server.closeAllConnections();
-    server.close();
-  });
-  const base = `http://localhost:${server.address().port}/api/rooms`;
-  const post = async (where, body) => {
-    const res = await fetch(base + where, { method: 'POST', body: JSON.stringify(body) });
-    return { status: res.status, body: await res.json() };
-  };
-  const { code } = (await post('', { token: token(0), profile: profile('A') })).body;
-  assert.match(code, /^[A-Z]{4}$/);
-  assert.equal((await post(`/${code}/start`, { token: token(0) })).status, 400);
-  await post(`/${code.toLowerCase()}/join`, { token: token(1), profile: profile('B') });
-  await post(`/${code}/join`, { token: token(2), profile: profile('C') });
-  assert.equal((await post(`/${code}/start`, { token: token(0) })).body.phase, 'playing');
-  assert.equal((await fetch(`${base}/${code}?token=${token(7)}`)).status, 400);
-  const stream = await fetch(`${base}/${code}/events?token=${token(1)}`);
-  const { value } = await stream.body.getReader().read();
-  assert.match(Buffer.from(value).toString(), /"phase":"playing"/);
-  assert.equal((await fetch(`http://localhost:${server.address().port}/..%2fpackage.json`)).status, 404);
 });
