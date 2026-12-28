@@ -3,7 +3,7 @@ import { titleLabel } from './catalog.js';
 import { assignCharacters, difficulties, sharedTitleCount } from './match.js';
 import { MAX_SEEN } from './profile.js';
 
-export const MIN_PLAYERS = 3;
+export const MIN_PLAYERS = 2;
 export const MAX_PLAYERS = 8;
 
 export const randomInt = (max) => Math.floor((crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32) * max);

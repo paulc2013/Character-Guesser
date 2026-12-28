@@ -1,12 +1,12 @@
-// Finds a character's picture on Wikipedia.
+// Finds and downloads character pictures from Wikipedia.
 import { titleById } from './catalog.js';
+import pictureList from './picture-list.json' with { type: 'json' };
 
 const HEADERS = { 'User-Agent': 'guess-the-character-game/0.1' };
 const TIMEOUT = 10_000;
 const MAX_BYTES = 1_900_000; // the most Cloudflare can store in one piece
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
 export const EXTENSIONS = Object.values(TYPES);
-export const extensionFor = (type) => TYPES[type];
 
 // Works out the type from the bytes, because wikis often send WebP under a .png name.
 function typeOf(bytes) {
@@ -65,22 +65,23 @@ export function chooseArticle(character, { normalized = [], redirects = [], page
   return null;
 }
 
-async function findPictureUrl(character) {
+// Looks up to 50 article names in one request.
+export async function lookUp(names) {
   const query = new URLSearchParams({
     action: 'query', format: 'json', formatversion: '2', redirects: '1',
     prop: 'pageimages|description|pageprops', ppprop: 'disambiguation',
     piprop: 'thumbnail', pithumbsize: '800', pilicense: 'any', pilimit: '50',
-    titles: articleNames(character).join('|'),
+    titles: names.join('|'),
   });
-  const result = await (await get(`https://en.wikipedia.org/w/api.php?${query}`)).json();
-  const page = chooseArticle(character, result.query ?? {});
-  if (!page) throw new Error('no Wikipedia article with a picture');
-  return page.thumbnail.source;
+  return (await (await get(`https://en.wikipedia.org/w/api.php?${query}`)).json()).query ?? {};
 }
 
 // Returns { type, bytes }, or throws if there is no picture to be had.
 export async function downloadPicture(character) {
-  const url = await findPictureUrl(character);
+  let url = pictureList[character.id];
+  // Characters too new to be in the list are looked up on the spot.
+  if (url === undefined) url = chooseArticle(character, await lookUp(articleNames(character)))?.thumbnail.source;
+  if (!url) throw new Error('there is none on Wikipedia');
   const bytes = new Uint8Array(await (await get(url)).arrayBuffer());
   const type = typeOf(bytes);
   if (!type || bytes.length > MAX_BYTES) throw new Error('the picture was not usable');

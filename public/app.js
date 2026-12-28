@@ -1,7 +1,7 @@
 import { qrcode } from '/vendor/qrcode.js';
 
 const app = document.getElementById('app');
-const MIN_PLAYERS = 3;
+const MIN_PLAYERS = 2;
 const COUNTDOWN = 5;
 
 // ---------------------------------------------------------------- Helpers
@@ -421,7 +421,7 @@ function playScreen() {
     mine.character && h('p', `You were ${mine.character.name}.`),
     game.bestGuess && h('p.soft', 'Your group had little in common, so some characters are best guesses.'),
     h('section.stack',
-      h('h2', 'Everyone else'),
+      h('h2', others.length === 1 ? 'Their character' : 'Everyone else'),
       h('div.cards', others.map((p) =>
         playerCard(p, p.status === 'guessing' &&
           confirmTap('button.small', 'Guessed it', 'Sure?', () => act('guessed', { playerId: p.id })))))),

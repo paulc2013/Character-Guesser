@@ -1,6 +1,6 @@
 // The front door. Hands each request to the right game, picture or file.
 // Files in public/ are served by Cloudflare before this code runs.
-import { titles } from './catalog.js';
+import { groups, titles } from './catalog.js';
 import { GameError, randomInt } from './room.js';
 import { cleanProfile, profileFromCookie, profileToCookie } from './profile.js';
 import { findPicture } from './picture-store.js';
@@ -35,7 +35,9 @@ async function route(request, env, ctx) {
   }
   if (area !== 'api') return notFound();
 
-  if (kind === 'titles') return json(titles.map(({ id, name, group }) => ({ id, name, group })));
+  if (kind === 'titles') return json(
+    groups.flatMap((group) => titles.filter((t) => t.group === group).map(({ id, name }) => ({ id, name, group }))),
+  );
 
   if (kind === 'profile') {
     if (!post) return json(profileFromCookie(request.headers.get('Cookie')));

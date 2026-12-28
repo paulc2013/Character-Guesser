@@ -1,5 +1,6 @@
 // Picks characters that the whole group is likely to know.
 import { characters, titleById } from './catalog.js';
+import pictureList from './picture-list.json' with { type: 'json' };
 
 // How likely a player is to know a character, by how well they know the title
 // (2 = knows it well, 1 = has seen some) and the character's fame (1 to 4).
@@ -17,6 +18,9 @@ const DIFFICULTY = {
   hard: [0.05, 0.4, 1, 1],
 };
 export const difficulties = Object.keys(DIFFICULTY);
+
+// The picture is half the fun, so characters known to have none come up less often.
+const NO_PICTURE = 0.15;
 
 // Below this, somebody in the group probably won't know the character.
 export const CONFIDENT = 0.6;
@@ -54,6 +58,7 @@ export function assignCharacters(profiles, { difficulty = 'medium', random = Mat
     character,
     known: groupFamiliarity(profiles, character),
     fit: DIFFICULTY[difficulty][character.fame - 1],
+    looks: pictureList[character.id] === null ? NO_PICTURE : 1,
     fresh: !recentlySeen.has(character.id),
     // Everyone picked a title this character is in. Otherwise it is only a best guess.
     picked: profiles.every((p) => character.titleIds.some((id) => p.titles[id])),
@@ -93,7 +98,7 @@ export function assignCharacters(profiles, { difficulty = 'medium', random = Mat
         const id = s.character.titleIds[0];
         const spread = 0.25 ** (titleUses.get(id) ?? 0);
         const fit = confident ? Math.max(s.fit, 0.01) : 1;
-        return { ...s, weight: (s.known ** 2 * fit * spread) / Math.sqrt(titleSize.get(id)) };
+        return { ...s, weight: (s.known ** 2 * fit * spread * s.looks) / Math.sqrt(titleSize.get(id)) };
       }),
       random,
     );
@@ -104,8 +109,12 @@ export function assignCharacters(profiles, { difficulty = 'medium', random = Mat
   });
 }
 
-// Titles that every player has picked, for the lobby's "how well do we match" line.
-export const sharedTitleCount = (profiles) =>
-  profiles.length === 0
-    ? 0
-    : [...titleById.keys()].filter((id) => profiles.every((p) => p.titles[id] > 0)).length;
+// How many titles every player knows, for the lobby's "how well do we match" line.
+// Someone who read the books and someone who saw the movies have that title in common.
+export function sharedTitleCount(profiles) {
+  if (profiles.length === 0) return 0;
+  const [first, ...rest] = profiles.map(
+    (p) => new Set([...titleById.values()].filter((t) => p.titles[t.id]).map((t) => t.name)),
+  );
+  return [...first].filter((name) => rest.every((names) => names.has(name))).length;
+}

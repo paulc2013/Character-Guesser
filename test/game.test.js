@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { characters, titleById } from '../src/catalog.js';
-import { CONFIDENT, assignCharacters, familiarity, groupFamiliarity } from '../src/match.js';
+import { CONFIDENT, assignCharacters, familiarity, groupFamiliarity, sharedTitleCount } from '../src/match.js';
 import { cleanProfile, profileFromCookie, profileToCookie } from '../src/profile.js';
 import { Room } from '../src/room.js';
 
@@ -109,6 +109,25 @@ test('turns skip players who are done, and the round ends when everyone is', () 
   assert.equal(room.turnId, 'p1');
   room.resolve(token(1), 'p1', 'guessed');
   assert.equal(room.phase, 'results');
+});
+
+test('two people can play, but one cannot', () => {
+  const room = roomOf(1);
+  assert.throws(() => room.start(token(0)), /at least 2/);
+  room.join(token(1), profile('B', { hpm: 2 }));
+  room.start(token(0));
+  room.resolve(token(0), 'p2', 'guessed');
+  room.resolve(token(1), 'p1', 'guessed');
+  assert.equal(room.phase, 'results');
+});
+
+test('book readers and movie watchers have the title in common', () => {
+  const players = [profile('A', { lotrb: 2 }), profile('B', { lotr: 2, halo: 1 })];
+  assert.equal(sharedTitleCount(players), 1);
+  for (const { character, confident } of assignCharacters(players)) {
+    assert.ok(confident);
+    assert.ok(character.id.startsWith('lotr-'));
+  }
 });
 
 test('leaving mid-round passes on the turn', () => {

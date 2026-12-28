@@ -1,6 +1,6 @@
 # Guess the Character
 
-A party game for 3 to 8 people in the same room. Everyone can see your character except you.
+A party game for 2 to 8 people in the same room. Everyone can see your character except you.
 Take turns asking yes or no questions until you work out who you are.
 
 Characters come from movies, shows, books and games that the whole group knows, based on
@@ -23,14 +23,16 @@ Phones on the same Wi-Fi can open the game at your computer's own address, on th
 
 ## Pictures
 
-Pictures are looked up on Wikipedia the first time each character is dealt, then kept. A character
-with no picture there shows their name in large letters instead. To download the pictures into
-`public/pictures` ahead of time, and list the characters that have none:
+Pictures come from Wikipedia. `src/picture-list.json` says where each one is, or `null` if there is
+none. The game fetches a picture the first time its character is dealt, then keeps it. A character
+with no picture comes up less often, and shows their name in large letters instead.
+
+To add or replace a picture yourself, put it in `public/pictures`, named with the character's id
+from the list, such as `kp-shego.jpg`. JPG, PNG, WebP and GIF work.
+
+After adding characters or pictures, bring the list up to date with:
 
     npm run pictures
-
-To add or replace a picture yourself, put it in `public/pictures`, named with the id from that
-list, such as `kp-shego.jpg`. JPG, PNG, WebP and GIF work. Commit the folder to publish them.
 
 ## Change the characters
 
