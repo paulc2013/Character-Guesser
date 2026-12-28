@@ -1,8 +1,8 @@
-// Character pictures. Each one is looked up on the title's fan wiki the first time it is needed,
-// then kept in the pictures folder, so later rounds don't depend on the wiki.
+// Character pictures. Each one is looked up on Wikipedia the first time it is needed, then kept
+// in the pictures folder. A picture that someone puts in that folder by hand is used as it is.
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { characterById } from './catalog.js';
+import { characterById, titleById } from './catalog.js';
 
 const HEADERS = { 'User-Agent': 'guess-the-character-game/0.1' };
 const TIMEOUT = 10_000;
@@ -20,21 +20,63 @@ function typeOf(bytes) {
   return null;
 }
 
+export class SlowDown extends Error {
+  constructor(seconds) {
+    super('Wikipedia asked us to slow down');
+    this.seconds = seconds;
+  }
+}
+
 async function get(url) {
   const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(TIMEOUT) });
+  if (res.status === 429) throw new SlowDown(Number(res.headers.get('retry-after')) || 60);
   if (!res.ok) throw new Error(`${new URL(url).hostname} answered ${res.status}`);
   return res;
 }
 
-export async function findPictureUrl(character) {
+// The articles a character might have, the most specific first: "Iago (Aladdin)" before "Iago".
+export function articleNames({ name, alias, titleIds }) {
+  const names = [...new Set([name, name.replace(/^The /, ''), alias].filter(Boolean))];
+  const { in: hints } = titleById.get(titleIds[0]);
+  return [...new Set([...names.flatMap((n) => hints.map((hint) => `${n} (${hint})`)), ...names])].slice(0, 50);
+}
+
+const PERSON = /character|hero|villain|protagonist|antagonist|monster|giant|dragon|robot|ogre|elf|mascot|species|figure/i;
+const WORK = /film|novel|book|series|franchise|game|show|album|soundtrack|episode|company/i;
+
+// Chooses the article that is about this character, not a namesake, a film or a list.
+export function chooseArticle(character, { normalized = [], redirects = [], pages = [] }) {
+  const { about } = titleById.get(character.titleIds[0]);
+  const links = new Map([...normalized, ...redirects].map((link) => [link.from, link]));
+  const articles = new Map(pages.map((page) => [page.title, page]));
+  for (const name of articleNames(character)) {
+    let title = name;
+    let section = false; // a link into part of an article means the character has none of their own
+    for (let hops = 0; links.has(title) && hops < 5; hops++) {
+      section ||= Boolean(links.get(title).tofragment);
+      title = links.get(title).to;
+    }
+    const page = articles.get(title);
+    if (!page?.thumbnail || section || page.pageprops || /^list of|characters/i.test(title)) continue;
+    const text = page.description ?? '';
+    if (/legend|myth|folk/i.test(text)) continue; // the original Mulan or Hercules, not the one in the film
+    const isWork = WORK.test(text) && !PERSON.test(text);
+    const isGeneric = /^fictional character$/i.test(text);
+    if (!isWork && (about.test(`${title} ${text}`) || isGeneric)) return page;
+  }
+  return null;
+}
+
+async function findPictureUrl(character) {
   const query = new URLSearchParams({
     action: 'query', format: 'json', formatversion: '2', redirects: '1',
-    prop: 'pageimages', piprop: 'thumbnail', pithumbsize: '900', titles: character.page,
+    prop: 'pageimages|description|pageprops', ppprop: 'disambiguation',
+    piprop: 'thumbnail', pithumbsize: '800', pilicense: 'any', pilimit: '50',
+    titles: articleNames(character).join('|'),
   });
-  const res = await get(`https://${character.wiki}.fandom.com/api.php?${query}`);
-  const page = (await res.json()).query?.pages?.[0];
-  if (!page || page.missing) throw new Error(`no page called "${character.page}"`);
-  if (!page.thumbnail) throw new Error(`no picture on "${page.title}"`);
+  const result = await (await get(`https://en.wikipedia.org/w/api.php?${query}`)).json();
+  const page = chooseArticle(character, result.query ?? {});
+  if (!page) throw new Error('no Wikipedia article with a picture');
   return page.thumbnail.source;
 }
 

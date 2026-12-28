@@ -1,16 +1,18 @@
 // The character list.
 //
 // Each title has: id, name, group, popularity (0 to 1, how likely a stranger is to know it),
-// wiki (the Fandom wiki its pictures come from), and its characters, one per line:
+// about (words that show a Wikipedia article is about this title), in (what Wikipedia puts in
+// brackets after a character's name), and its characters, one per line:
 //
-//   Name | fame | wiki page (optional) | other title ids that also have this character (optional)
+//   Name | fame | another name to look up (optional) | other title ids that have them (optional)
 //
 // Fame: 1 = even people who never watched it know them, 2 = anyone who has seen some of it does,
 //       3 = you need to know it well, 4 = deep cut for fans.
 
 const TITLES = [
   // ---------------------------------------------------------------- Movies and books
-  { id: 'hpm', name: 'Harry Potter (movies)', group: 'Movies and books', popularity: 0.9, wiki: 'harrypotter', characters: `
+  { id: 'hpm', name: 'Harry Potter (movies)', group: 'Movies and books', popularity: 0.9,
+    about: /Harry Potter|Rowling/i, in: ['Harry Potter', 'character'], characters: `
     Harry Potter|1||hpb
     Hermione Granger|1||hpb
     Ron Weasley|1|Ronald Weasley|hpb
@@ -51,13 +53,15 @@ const TITLES = [
     Rita Skeeter|4||hpb
     Garrick Ollivander|4||hpb
     Seamus Finnigan|4||hpb` },
-  { id: 'hpb', name: 'Harry Potter (books)', group: 'Movies and books', popularity: 0.75, wiki: 'harrypotter', characters: `
+  { id: 'hpb', name: 'Harry Potter (books)', group: 'Movies and books', popularity: 0.75,
+    about: /Harry Potter|Rowling/i, in: ['Harry Potter'], characters: `
     Peeves|3
     Winky|4
     Charlie Weasley|4|Charles Weasley
     Ludo Bagman|4|Ludovic Bagman
     Cuthbert Binns|4` },
-  { id: 'mcu', name: 'Marvel movies (MCU)', group: 'Movies and books', popularity: 0.92, wiki: 'marvelcinematicuniverse', characters: `
+  { id: 'mcu', name: 'Marvel movies (MCU)', group: 'Movies and books', popularity: 0.92,
+    about: /Marvel|comic/i, in: ['Marvel Cinematic Universe', 'Marvel Comics', 'comics'], characters: `
     Iron Man|1
     Captain America|1
     Thor|1
@@ -80,7 +84,7 @@ const TITLES = [
     Nick Fury|2
     Captain Marvel|2
     Winter Soldier|2
-    Falcon|2|Captain America (Sam Wilson)
+    Falcon|2|Sam Wilson
     Nebula|3
     Mantis|3
     Ultron|3
@@ -104,7 +108,8 @@ const TITLES = [
     The Collector|4|Collector
     Heimdall|4
     Darcy Lewis|4` },
-  { id: 'got', name: 'Game of Thrones', group: 'Movies and books', popularity: 0.75, wiki: 'gameofthrones', characters: `
+  { id: 'got', name: 'Game of Thrones', group: 'Movies and books', popularity: 0.75,
+    about: /Ice and Fire|Game of Thrones|George R/i, in: ['character', 'Game of Thrones', 'A Song of Ice and Fire'], characters: `
     Jon Snow|1
     Daenerys Targaryen|1
     Tyrion Lannister|1
@@ -143,7 +148,8 @@ const TITLES = [
     Lyanna Mormont|4
     Jaqen H'ghar|4
     High Sparrow|4` },
-  { id: 'sw', name: 'Star Wars', group: 'Movies and books', popularity: 0.95, wiki: 'starwars', characters: `
+  { id: 'sw', name: 'Star Wars', group: 'Movies and books', popularity: 0.95,
+    about: /Star Wars/i, in: ['Star Wars'], characters: `
     Darth Vader|1|Anakin Skywalker
     Yoda|1
     Luke Skywalker|1
@@ -175,7 +181,8 @@ const TITLES = [
     Captain Phasma|4|Phasma
     Grand Moff Tarkin|4|Wilhuff Tarkin
     Watto|4` },
-  { id: 'lotr', name: 'The Lord of the Rings', group: 'Movies and books', popularity: 0.8, wiki: 'lotr', characters: `
+  { id: 'lotr', name: 'The Lord of the Rings', group: 'Movies and books', popularity: 0.8,
+    about: /Tolkien|Middle-earth|Lord of the Rings|Hobbit/i, in: ['Middle-earth'], characters: `
     Gandalf|1
     Frodo Baggins|1
     Gollum|1
@@ -199,7 +206,8 @@ const TITLES = [
     Théoden|4
     Faramir|4
     Gríma Wormtongue|4` },
-  { id: 'dis', name: 'Disney animated movies', group: 'Movies and books', popularity: 0.97, wiki: 'disney', characters: `
+  { id: 'dis', name: 'Disney animated movies', group: 'Movies and books', popularity: 0.97,
+    about: /Disney|Lion King|Aladdin|Little Mermaid|Frozen|Hercules|Moana|Mulan|Tangled|Beauty and the Beast|Jungle Book|Sleeping Beauty|Dalmatians|Peter Pan|Milne|Pinocchio|Hunchback|Lilo/i, in: ['Disney', 'Disney character', 'character', 'The Little Mermaid', 'Aladdin', 'The Lion King', 'Frozen', 'Hercules', 'Beauty and the Beast', 'Mulan', 'Tangled', 'Lilo & Stitch', 'Moana', 'Peter Pan', 'The Jungle Book'], characters: `
     Mickey Mouse|1
     Simba|1
     Elsa|1
@@ -241,10 +249,11 @@ const TITLES = [
     Jiminy Cricket|2
     Quasimodo|3
     Professor Ratigan|4
-    Milo Thatch|4|Milo James Thatch
+    Milo Thatch|4|Milo Thatch
     Jim Hawkins|4
     Madame Medusa|4` },
-  { id: 'pix', name: 'Pixar movies', group: 'Movies and books', popularity: 0.93, wiki: 'pixar', characters: `
+  { id: 'pix', name: 'Pixar movies', group: 'Movies and books', popularity: 0.93,
+    about: /Pixar|Toy Story|Cars|Monsters, Inc|Incredibles|Nemo|Inside Out|Ratatouille|Brave|film Up|Up \(/i, in: ['Toy Story', 'Cars', 'Monsters, Inc.', 'The Incredibles', 'Finding Nemo', 'Inside Out', 'Ratatouille', 'Brave', 'Up', 'Pixar', 'character'], characters: `
     Woody|1
     Buzz Lightyear|1
     Nemo|1
@@ -277,7 +286,8 @@ const TITLES = [
     Bing Bong|3
     Hopper|4
     Stinky Pete|4` },
-  { id: 'shr', name: 'Shrek', group: 'Movies and books', popularity: 0.93, wiki: 'shrek', characters: `
+  { id: 'shr', name: 'Shrek', group: 'Movies and books', popularity: 0.93,
+    about: /Shrek|ogre/i, in: ['Shrek', 'character'], characters: `
     Shrek|1
     Donkey|1
     Princess Fiona|1
@@ -289,7 +299,8 @@ const TITLES = [
     Prince Charming|3
     Pinocchio|2
     King Harold|4` },
-  { id: 'pir', name: 'Pirates of the Caribbean', group: 'Movies and books', popularity: 0.8, wiki: 'pirates', characters: `
+  { id: 'pir', name: 'Pirates of the Caribbean', group: 'Movies and books', popularity: 0.8,
+    about: /Pirates of the Caribbean/i, in: ['Pirates of the Caribbean'], characters: `
     Jack Sparrow|1
     Will Turner|2
     Elizabeth Swann|2
@@ -298,7 +309,8 @@ const TITLES = [
     Joshamee Gibbs|4
     Tia Dalma|4
     James Norrington|4` },
-  { id: 'hg', name: 'The Hunger Games', group: 'Movies and books', popularity: 0.72, wiki: 'thehungergames', characters: `
+  { id: 'hg', name: 'The Hunger Games', group: 'Movies and books', popularity: 0.72,
+    about: /Hunger Games/i, in: ['The Hunger Games'], characters: `
     Katniss Everdeen|1
     Peeta Mellark|2
     Effie Trinket|2
@@ -311,7 +323,8 @@ const TITLES = [
     Cinna|4
     Caesar Flickerman|4
     Johanna Mason|4` },
-  { id: 'dc', name: 'Batman and DC heroes', group: 'Movies and books', popularity: 0.95, wiki: 'dc', characters: `
+  { id: 'dc', name: 'Batman and DC heroes', group: 'Movies and books', popularity: 0.95,
+    about: /DC Comics|DC Universe|Batman|Superman|comic/i, in: ['DC Comics', 'character', 'comics'], characters: `
     Batman|1|Batman (Bruce Wayne)
     Superman|1|Superman (Clark Kent)
     Wonder Woman|1|Wonder Woman (Diana Prince)
@@ -322,28 +335,29 @@ const TITLES = [
     The Flash|2|Flash (Barry Allen)
     Aquaman|2|Aquaman (Arthur Curry)
     The Penguin|2|Penguin (Oswald Cobblepot)
-    The Riddler|2|Riddler (Edward Nygma)
+    The Riddler|2|Edward Nygma (Prime Earth)
     Lex Luthor|2
     Alfred Pennyworth|2
     Two-Face|2|Two-Face (Harvey Dent)
     Bane|2
-    Poison Ivy|2|Poison Ivy (Pamela Isley)
+    Poison Ivy|2|Pamela Isley (New Earth)
     Green Lantern|2|Green Lantern (Hal Jordan)
-    Mr. Freeze|3|Mister Freeze (Victor Fries)
+    Mr. Freeze|3|Victor Fries (New Earth)
     Commissioner Gordon|3|James Gordon
-    Scarecrow|3|Scarecrow (Jonathan Crane)
+    Scarecrow|3|Jonathan Crane (New Earth)
     Lois Lane|2
     Ra's al Ghul|4` },
 
   // ---------------------------------------------------------------- Games
-  { id: 'kh', name: 'Kingdom Hearts', group: 'Games', popularity: 0.4, wiki: 'kingdomhearts', characters: `
+  { id: 'kh', name: 'Kingdom Hearts', group: 'Games', popularity: 0.4,
+    about: /Kingdom Hearts|Final Fantasy/i, in: ['Kingdom Hearts'], characters: `
     Sora|2
     Riku|2
     Kairi|2
     Roxas|3
     Axel|3|Lea
     Ansem|3|Ansem, Seeker of Darkness
-    Xehanort|3
+    Xehanort|3|Master Xehanort
     Xemnas|3
     Aqua|3
     Ventus|3
@@ -361,7 +375,8 @@ const TITLES = [
     Master Eraqus|4|Eraqus
     Hayner|4
     Moogle|3` },
-  { id: 'halo', name: 'Halo', group: 'Games', popularity: 0.6, wiki: 'halo', characters: `
+  { id: 'halo', name: 'Halo', group: 'Games', popularity: 0.6,
+    about: /Halo/i, in: ['Halo'], characters: `
     Master Chief|1|John-117
     Cortana|2
     The Arbiter|2|Thel 'Vadam
@@ -381,9 +396,9 @@ const TITLES = [
     Kat-B320|4|Catherine-B320
     Emile-A239|4
     Edward Buck|4
-    Jameson Locke|4
-    Craig the Brute|4|Craig` },
-  { id: 'mario', name: 'Super Mario', group: 'Games', popularity: 0.95, wiki: 'mario', characters: `
+    Jameson Locke|4` },
+  { id: 'mario', name: 'Super Mario', group: 'Games', popularity: 0.95,
+    about: /Mario|Nintendo|Donkey Kong|Yoshi/i, in: ['Mario', 'Nintendo', 'character'], characters: `
     Mario|1
     Luigi|1
     Princess Peach|1
@@ -409,7 +424,8 @@ const TITLES = [
     Kamek|3
     Petey Piranha|4
     Professor E. Gadd|4` },
-  { id: 'pkm', name: 'Pokémon', group: 'Games', popularity: 0.9, wiki: 'pokemon', characters: `
+  { id: 'pkm', name: 'Pokémon', group: 'Games', popularity: 0.9,
+    about: /Pok[eé]mon/i, in: ['Pokémon'], characters: `
     Pikachu|1
     Charizard|1
     Squirtle|1
@@ -425,7 +441,7 @@ const TITLES = [
     Magikarp|2
     Misty|2|Misty (anime)
     Brock|2|Brock (anime)
-    Jessie of Team Rocket|2|Jessie (anime)
+    Jessie of Team Rocket|2|Jessie
     Mew|2
     Lucario|3
     Ditto|2
@@ -437,7 +453,8 @@ const TITLES = [
     Wobbuffet|3
     Farfetch'd|4
     Bidoof|4` },
-  { id: 'zel', name: 'The Legend of Zelda', group: 'Games', popularity: 0.75, wiki: 'zelda', characters: `
+  { id: 'zel', name: 'The Legend of Zelda', group: 'Games', popularity: 0.75,
+    about: /Zelda/i, in: ['The Legend of Zelda'], characters: `
     Link|1
     Princess Zelda|1
     Ganondorf|2
@@ -454,8 +471,9 @@ const TITLES = [
     Fi|4` },
 
   // ---------------------------------------------------------------- Nickelodeon
-  { id: 'sb', name: 'SpongeBob SquarePants', group: 'Nickelodeon shows', popularity: 0.95, wiki: 'spongebob', characters: `
-    SpongeBob SquarePants|1
+  { id: 'sb', name: 'SpongeBob SquarePants', group: 'Nickelodeon shows', popularity: 0.95,
+    about: /SpongeBob/i, in: ['SpongeBob SquarePants', 'character'], characters: `
+    SpongeBob SquarePants|1|SpongeBob SquarePants (character)
     Patrick Star|1
     Squidward Tentacles|1
     Mr. Krabs|1|Eugene H. Krabs
@@ -479,7 +497,8 @@ const TITLES = [
     Old Man Jenkins|4
     Kevin C. Cucumber|4
     Bubble Buddy|4` },
-  { id: 'rug', name: 'Rugrats', group: 'Nickelodeon shows', popularity: 0.75, wiki: 'rugrats', characters: `
+  { id: 'rug', name: 'Rugrats', group: 'Nickelodeon shows', popularity: 0.75,
+    about: /Rugrats/i, in: ['Rugrats'], characters: `
     Tommy Pickles|1
     Chuckie Finster|1
     Angelica Pickles|1
@@ -495,7 +514,8 @@ const TITLES = [
     Didi Pickles|3
     Cynthia Doll|3|Cynthia
     Chas Finster|4` },
-  { id: 'ha', name: 'Hey Arnold!', group: 'Nickelodeon shows', popularity: 0.6, wiki: 'heyarnold', characters: `
+  { id: 'ha', name: 'Hey Arnold!', group: 'Nickelodeon shows', popularity: 0.6,
+    about: /Hey Arnold/i, in: ['Hey Arnold!'], characters: `
     Arnold|1|Arnold Shortman
     Helga Pataki|2
     Gerald Johanssen|2
@@ -508,7 +528,8 @@ const TITLES = [
     Rhonda Wellington Lloyd|4
     Big Bob Pataki|4
     Oskar Kokoshka|4` },
-  { id: 'fop', name: 'The Fairly OddParents', group: 'Nickelodeon shows', popularity: 0.75, wiki: 'fairlyoddparents', characters: `
+  { id: 'fop', name: 'The Fairly OddParents', group: 'Nickelodeon shows', popularity: 0.75,
+    about: /Fairly Odd/i, in: ['The Fairly OddParents'], characters: `
     Timmy Turner|1
     Cosmo|1
     Wanda|1
@@ -517,14 +538,15 @@ const TITLES = [
     Timmy's Dad|2|Mr. Turner
     Jorgen Von Strangle|3
     Crimson Chin|3|The Crimson Chin
-    Chester McBadBat|3
+    Chester McBadBat|3|Chester McBadbat
     A.J.|3|A.J.
     Trixie Tang|3
     Tootie|3
     Poof|2
     Chip Skylark|4
     Mark Chang|4` },
-  { id: 'jn', name: 'Jimmy Neutron', group: 'Nickelodeon shows', popularity: 0.7, wiki: 'jimmyneutron', characters: `
+  { id: 'jn', name: 'Jimmy Neutron', group: 'Nickelodeon shows', popularity: 0.7,
+    about: /Jimmy Neutron/i, in: ['Jimmy Neutron', 'character'], characters: `
     Jimmy Neutron|1
     Carl Wheezer|2
     Sheen Estevez|2
@@ -536,7 +558,8 @@ const TITLES = [
     Ultra Lord|3
     Professor Calamitous|4
     Nick Dean|4` },
-  { id: 'dp', name: 'Danny Phantom', group: 'Nickelodeon shows', popularity: 0.55, wiki: 'dannyphantom', characters: `
+  { id: 'dp', name: 'Danny Phantom', group: 'Nickelodeon shows', popularity: 0.55,
+    about: /Danny Phantom/i, in: ['Danny Phantom', 'character'], characters: `
     Danny Phantom|1|Danny Fenton
     Sam Manson|2
     Tucker Foley|2
@@ -547,7 +570,8 @@ const TITLES = [
     Skulker|4
     The Box Ghost|3|Box Ghost
     Dani Phantom|4` },
-  { id: 'atla', name: 'Avatar: The Last Airbender', group: 'Nickelodeon shows', popularity: 0.72, wiki: 'avatar', characters: `
+  { id: 'atla', name: 'Avatar: The Last Airbender', group: 'Nickelodeon shows', popularity: 0.72,
+    about: /Avatar|Airbender/i, in: ['Avatar: The Last Airbender'], characters: `
     Aang|1
     Katara|2
     Sokka|2
@@ -566,7 +590,8 @@ const TITLES = [
     King Bumi|4|Bumi (King of Omashu)
     Jet|4
     Avatar Roku|4|Roku` },
-  { id: 'nicktoons', name: 'Other Nicktoons (Rocket Power, Thornberrys, CatDog, Zim)', group: 'Nickelodeon shows', popularity: 0.5, wiki: 'nickelodeon', characters: `
+  { id: 'nicktoons', name: 'Other Nicktoons (Rocket Power, Thornberrys, CatDog, Zim)', group: 'Nickelodeon shows', popularity: 0.5,
+    about: /Nickelodeon|Nicktoon|Thornberrys|Rocket Power|Invader Zim|CatDog|Ren (&|and) Stimpy|Doug|Rocko/i, in: ['Nickelodeon', 'character', 'Invader Zim', 'Doug'], characters: `
     CatDog|1
     Eliza Thornberry|2
     Nigel Thornberry|2
@@ -591,45 +616,43 @@ const TITLES = [
     Patti Mayonnaise|3
     Ren Höek|2
     Stimpy|2` },
-  { id: 'nicklive', name: 'Drake & Josh, Zoey 101 and Ned\'s Declassified', group: 'Nickelodeon shows', popularity: 0.6, wiki: 'nickelodeon', characters: `
+  { id: 'nicklive', name: 'Drake & Josh, Zoey 101 and Ned\'s Declassified', group: 'Nickelodeon shows', popularity: 0.6,
+    about: /Nickelodeon|Drake (&|and) Josh|Zoey 101|Declassified/i, in: ['Drake & Josh', 'Zoey 101'], characters: `
     Drake Parker|1
     Josh Nichols|1
     Megan Parker|2
     Zoey Brooks|2
     Chase Matthews|3
-    Logan Reese|3
     Crazy Steve|3
-    Helen Dubois|4
-    Mindy Crenshaw|4
-    Quinn Pensky|3
-    Dustin Brooks|4
+    Helen Dubois|4|Helen DuBois
     Ned Bigby|2
     Moze|3|Jennifer Mosely
     Cookie|3|Simon Nelson-Cook
-    Coconut Head|3
-    Mr. Sweeney|4` },
+    Mr. Sweeney|4|Sweeney` },
 
   // ---------------------------------------------------------------- Disney shows
-  { id: 'kp', name: 'Kim Possible', group: 'Disney shows', popularity: 0.72, wiki: 'disney', characters: `
+  { id: 'kp', name: 'Kim Possible', group: 'Disney shows', popularity: 0.72,
+    about: /Kim Possible|Disney/i, in: ['Kim Possible', 'character'], characters: `
     Kim Possible|1|Kim Possible (character)
     Ron Stoppable|1
     Rufus|2|Rufus (Kim Possible)
     Shego|2
     Dr. Drakken|2
-    Wade Load|2
+    Wade Load|2|Wade
     Bonnie Rockwaller|3
     Monkey Fist|3
     Duff Killigan|4
-    Señor Senior Sr.|4` },
-  { id: 'liz', name: 'Lizzie McGuire', group: 'Disney shows', popularity: 0.65, wiki: 'disney', characters: `
+    Señor Senior Sr.|4|Señor Senior, Senior` },
+  { id: 'liz', name: 'Lizzie McGuire', group: 'Disney shows', popularity: 0.65,
+    about: /Lizzie McGuire|Disney/i, in: ['Lizzie McGuire', 'character'], characters: `
     Lizzie McGuire|1|Lizzie McGuire (character)
-    David "Gordo" Gordon|2|Gordo
+    David "Gordo" Gordon|2|David Gordon
     Miranda Sanchez|2
     Matt McGuire|3
     Kate Sanders|3
-    Ethan Craft|3
     Larry Tudgeman|4` },
-  { id: 'raven', name: 'That\'s So Raven', group: 'Disney shows', popularity: 0.65, wiki: 'disney', characters: `
+  { id: 'raven', name: 'That\'s So Raven', group: 'Disney shows', popularity: 0.65,
+    about: /That's So Raven|Raven's Home|Disney/i, in: ['That\'s So Raven'], characters: `
     Raven Baxter|1
     Cory Baxter|2
     Chelsea Daniels|2
@@ -637,14 +660,14 @@ const TITLES = [
     Victor Baxter|3
     Tanya Baxter|3
     Stanley|4|Stanley (That's So Raven)` },
-  { id: 'even', name: 'Even Stevens', group: 'Disney shows', popularity: 0.45, wiki: 'disney', characters: `
+  { id: 'even', name: 'Even Stevens', group: 'Disney shows', popularity: 0.45,
+    about: /Even Stevens|Disney/i, in: ['Even Stevens'], characters: `
     Louis Stevens|1
     Ren Stevens|2
-    Twitty|3|Alan Twitty
-    Beans|3|Bernard Aranguren
     Donnie Stevens|3
     Tawny Dean|4` },
-  { id: 'suite', name: 'The Suite Life of Zack & Cody', group: 'Disney shows', popularity: 0.68, wiki: 'disney', characters: `
+  { id: 'suite', name: 'The Suite Life of Zack & Cody', group: 'Disney shows', popularity: 0.68,
+    about: /Suite Life|Disney/i, in: ['The Suite Life'], characters: `
     Zack Martin|1
     Cody Martin|1
     London Tipton|2
@@ -652,9 +675,10 @@ const TITLES = [
     Mr. Moseby|2|Marion Moseby
     Carey Martin|3
     Esteban|3|Esteban Ramirez
-    Arwin Hawkhauser|3
+    Arwin Hawkhauser|3|Arwin Hochauser
     Muriel|4` },
-  { id: 'recess', name: 'Recess', group: 'Disney shows', popularity: 0.55, wiki: 'disney', characters: `
+  { id: 'recess', name: 'Recess', group: 'Disney shows', popularity: 0.55,
+    about: /Recess|Disney/i, in: ['Recess'], characters: `
     T.J. Detweiler|2
     Ashley Spinelli|2
     Vince LaSalle|3
@@ -665,7 +689,8 @@ const TITLES = [
     Principal Prickly|4|Peter Prickly
     Randall Weems|4
     King Bob|4` },
-  { id: 'proud', name: 'The Proud Family', group: 'Disney shows', popularity: 0.55, wiki: 'disney', characters: `
+  { id: 'proud', name: 'The Proud Family', group: 'Disney shows', popularity: 0.55,
+    about: /Proud Family|Disney/i, in: ['The Proud Family'], characters: `
     Penny Proud|1
     Oscar Proud|2
     Suga Mama|2
@@ -675,7 +700,8 @@ const TITLES = [
     LaCienega Boulevardez|3
     Zoey Howzer|4
     Puff the Dog|4|Puff` },
-  { id: 'phineas', name: 'Phineas and Ferb', group: 'Disney shows', popularity: 0.8, wiki: 'phineasandferb', characters: `
+  { id: 'phineas', name: 'Phineas and Ferb', group: 'Disney shows', popularity: 0.8,
+    about: /Phineas and Ferb|Disney/i, in: ['Phineas and Ferb'], characters: `
     Phineas Flynn|1
     Ferb Fletcher|1
     Perry the Platypus|1
@@ -690,7 +716,8 @@ const TITLES = [
     Norm|3
     Carl the Intern|4|Carl Karl
     Stacy Hirano|4` },
-  { id: 'hannah', name: 'Hannah Montana', group: 'Disney shows', popularity: 0.75, wiki: 'disney', characters: `
+  { id: 'hannah', name: 'Hannah Montana', group: 'Disney shows', popularity: 0.75,
+    about: /Hannah Montana|Disney/i, in: ['Hannah Montana', 'character'], characters: `
     Hannah Montana|1|Miley Stewart
     Lilly Truscott|2
     Oliver Oken|2
@@ -698,8 +725,9 @@ const TITLES = [
     Robby Ray Stewart|2
     Rico Suave|3
     Roxy Roker|4
-    Mamaw Ruthie|4|Ruthie Stewart` },
-  { id: 'dishow', name: 'Other Disney cartoons (Goof Troop, DuckTales, Gargoyles, Buzz)', group: 'Disney shows', popularity: 0.5, wiki: 'disney', characters: `
+    Mamaw Ruthie|4|Ruthie Ray Stewart` },
+  { id: 'dishow', name: 'Other Disney cartoons (Goof Troop, DuckTales, Gargoyles, Buzz)', group: 'Disney shows', popularity: 0.5,
+    about: /Disney|DuckTales|Gargoyles|Toy Story|Lilo|American Dragon|Doug/i, in: ['Disney', 'character', 'Gargoyles', 'DuckTales'], characters: `
     Scrooge McDuck|1
     Max Goof|2
     Launchpad McQuack|2
@@ -707,7 +735,7 @@ const TITLES = [
     Huey Duck|2
     Pete|2
     Webby Vanderquack|3
-    Goliath|3|Goliath (Gargoyles)
+    Goliath|3|Goliath
     Jake Long|3
     Skeeter Valentine|4
     Pepper Ann|3|Pepper Ann Pearson
@@ -717,7 +745,8 @@ const TITLES = [
     Mira Nova|4` },
 
   // ---------------------------------------------------------------- Other TV
-  { id: 'simp', name: 'The Simpsons', group: 'Other TV', popularity: 0.93, wiki: 'simpsons', characters: `
+  { id: 'simp', name: 'The Simpsons', group: 'Other TV', popularity: 0.93,
+    about: /Simpsons/i, in: ['The Simpsons'], characters: `
     Homer Simpson|1
     Bart Simpson|1
     Marge Simpson|1
@@ -744,7 +773,8 @@ const TITLES = [
     Kent Brockman|4
     Troy McClure|4
     Hans Moleman|4` },
-  { id: 'off', name: 'The Office', group: 'Other TV', popularity: 0.78, wiki: 'theoffice', characters: `
+  { id: 'off', name: 'The Office', group: 'Other TV', popularity: 0.78,
+    about: /The Office|Office/i, in: ['The Office'], characters: `
     Michael Scott|1
     Dwight Schrute|1
     Jim Halpert|1
@@ -768,7 +798,8 @@ const TITLES = [
     Bob Vance|4
     Mose Schrute|4
     Todd Packer|4` },
-  { id: 'fri', name: 'Friends', group: 'Other TV', popularity: 0.82, wiki: 'friends', characters: `
+  { id: 'fri', name: 'Friends', group: 'Other TV', popularity: 0.82,
+    about: /Friends/i, in: ['Friends'], characters: `
     Rachel Green|1
     Ross Geller|1
     Monica Geller|1
@@ -782,7 +813,8 @@ const TITLES = [
     Marcel the monkey|3|Marcel
     Emily Waltham|4
     Estelle Leonard|4` },
-  { id: 'st', name: 'Stranger Things', group: 'Other TV', popularity: 0.78, wiki: 'strangerthings', characters: `
+  { id: 'st', name: 'Stranger Things', group: 'Other TV', popularity: 0.78,
+    about: /Stranger Things/i, in: ['Stranger Things'], characters: `
     Eleven|1
     Mike Wheeler|2
     Dustin Henderson|2
@@ -812,13 +844,12 @@ export const titleById = new Map(titles.map((t) => [t.id, t]));
 
 export const characters = TITLES.flatMap((title) =>
   title.characters.trim().split('\n').map((line) => {
-    const [name, fame, page, others] = line.trim().split('|');
+    const [name, fame, alias, others] = line.trim().split('|');
     return {
       id: `${title.id}-${slug(name)}`,
       name,
       fame: Number(fame),
-      wiki: title.wiki,
-      page: page || name,
+      alias: alias || null,
       titleIds: [title.id, ...(others ? others.split(',') : [])],
     };
   }),

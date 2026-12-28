@@ -14,10 +14,14 @@ You need [Node.js](https://nodejs.org) 20 or newer. There is nothing to install.
 
 It prints an address that phones on the same Wi-Fi can open.
 
-Pictures are looked up on fan wikis the first time each character is dealt, then kept in the
-`pictures` folder. To download them all ahead of time and list any that are missing:
+Pictures are looked up on Wikipedia the first time each character is dealt, then kept in the
+`pictures` folder. A character with no picture there shows their name in large letters instead.
+To download the pictures ahead of time and list the characters that have none:
 
     npm run pictures
+
+To add or replace a picture yourself, put it in the `pictures` folder, named with the id from
+that list, such as `kp-shego.jpg`. JPG, PNG, WebP and GIF work.
 
 ## Change the characters
 
